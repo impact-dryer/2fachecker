@@ -8,7 +8,7 @@ module.exports = {
     "testEnvironment": "jsdom",
     "setupFilesAfterEnv": ["<rootDir>/src/setupTests.ts"],
     "testMatch": [
-        "**/__tests__/**/*.test.(ts|tsx)"
+        "**/*.test.(ts|tsx)"
     ],
     "moduleFileExtensions": [
         "ts",

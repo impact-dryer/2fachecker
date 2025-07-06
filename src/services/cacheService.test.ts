@@ -1,4 +1,4 @@
-import { CacheService, CacheEntry, IndexedDbCacheService } from '../services/cacheService';
+import { CacheService, CacheEntry, IndexedDbCacheService } from './cacheService';
 
 // Mock IndexedDB
 const mockIndexedDB = {

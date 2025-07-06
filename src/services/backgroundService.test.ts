@@ -1,5 +1,5 @@
-import { BackgroundService, getDomain } from '../services/backgroundService';
-import { TwoFAService, TwoFAServiceImpl } from '../services/twoFAService';
+import { BackgroundService, getDomain } from './backgroundService';
+import { TwoFAService, TwoFAServiceImpl } from './twoFAService';
 
 describe('BackgroundService', () => {
   let mockAction: any;

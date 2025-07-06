@@ -23,6 +23,7 @@ const twoFAService = new TwoFAServiceImpl(new IndexedDbCacheService<TwoFAInfo>(
 
 const Popup = () => {
   const [currentURL, setCurrentURL] = useState<string>();
+  const [currentDomain, setCurrentDomain] = useState<string>();
   const [twoFAInfo, setTwoFAInfo] = useState<TwoFAInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -32,6 +33,7 @@ const Popup = () => {
       setCurrentURL(url);
       if (url) {
         const domain = getDomain(url);
+        setCurrentDomain(domain || undefined);
         if (domain) {
           try {
             const data = await twoFAService.fetch2FAData();
@@ -51,7 +53,7 @@ const Popup = () => {
   }, []);
 
   const renderTwoFAMethods = () => {
-    return <TwoFAMethods twoFAInfo={twoFAInfo} />;
+    return <TwoFAMethods twoFAInfo={twoFAInfo} domain={currentDomain} />;
   };
 
   return (

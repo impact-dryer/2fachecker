@@ -1,5 +1,5 @@
-import { TwoFAService, TwoFAServiceImpl, TwoFAResponse } from '../services/twoFAService';
-import { CacheService, CacheEntry } from '../services/cacheService';
+import { TwoFAService, TwoFAServiceImpl, TwoFAResponse } from './twoFAService';
+import { CacheService, CacheEntry } from './cacheService';
 
 // Mock CacheService
 const mockCacheService: jest.Mocked<CacheService<TwoFAResponse>> = {

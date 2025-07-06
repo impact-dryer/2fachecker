@@ -1,6 +1,6 @@
-import { BackgroundService } from "../services/backgroundService";
-import { IBrowserTabs } from "../api/browserTabs";
-import { BrowserAction } from "../api/browserAction";
+import { BackgroundService } from "./services/backgroundService";
+import { IBrowserTabs } from "./api/browserTabs";
+import { BrowserAction } from "./api/browserAction";
 
 describe('background', () => {
   it('should run without errors', () => {
