@@ -5,7 +5,7 @@ describe('BackgroundService', () => {
   let mockAction: any;
   let mockTabs: any;
   let service: BackgroundService;
-  let twoFaSevice: TwoFAServiceImpl;
+  let twoFaSevice: TwoFAService;
 
   beforeEach(() => {
     mockAction = { setIcon: jest.fn() };
@@ -22,6 +22,8 @@ describe('BackgroundService', () => {
     });
     twoFaSevice = {
       fetch2FAData: mockFetch2FAData,
+      clearCache: jest.fn().mockResolvedValue(undefined),
+      isCacheValid: jest.fn().mockResolvedValue(false),
     } as unknown as TwoFAService;
     service = new BackgroundService(mockAction, mockTabs, twoFaSevice);
   });

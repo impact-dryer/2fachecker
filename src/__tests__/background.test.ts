@@ -38,7 +38,9 @@ describe('background', () => {
       fetch2FAData: jest.fn().mockResolvedValue({
         'example.com': { methods: ['sms'] },
         'notfound.com': {}
-      })
+      }),
+      clearCache: jest.fn().mockResolvedValue(undefined),
+      isCacheValid: jest.fn().mockResolvedValue(false),
     };
     
     const service = new BackgroundService(mockAction, mockTabs, twoFaSevice);
