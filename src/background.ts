@@ -1,4 +1,3 @@
-import { find2faDomain } from './find2faDomain';
 import { ChromeBrowserAction } from './browser/browserAction';
 import { ChromeBrowserTabs } from './browser/browserTabs'
 import { BackgroundService } from './services/backgroundService';
