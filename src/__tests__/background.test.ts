@@ -1,6 +1,8 @@
 import { getDomain } from '../background';
 
+
 describe('getDomain', () => {
+
   it('should extract domain without www', () => {
     expect(getDomain('https://www.example.com')).toBe('example.com');
     expect(getDomain('https://example.com')).toBe('example.com');
