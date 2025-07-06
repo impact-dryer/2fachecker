@@ -1,4 +1,4 @@
-export interface ITwoFAService {
+export interface TwoFAService {
   fetch2FAData(): Promise<Record<string, any>>;
 }
 
@@ -12,7 +12,7 @@ export type TwoFAResponse = {
   };
 };
 
-export class TwoFAService implements ITwoFAService {
+export class TwoFAServiceImpl implements TwoFAService {
   async fetch2FAData(): Promise<TwoFAResponse> {
     try {
       const response = await fetch('https://api.2fa.directory/v4/all.json');

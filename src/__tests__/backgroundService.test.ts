@@ -1,10 +1,11 @@
 import { BackgroundService, getDomain } from '../services/backgroundService';
-import { find2faDomain } from '../find2faDomain';
+import { TwoFAService, TwoFAServiceImpl } from '../services/twoFAService';
 
 describe('BackgroundService', () => {
   let mockAction: any;
   let mockTabs: any;
   let service: BackgroundService;
+  let twoFaSevice: TwoFAServiceImpl;
 
   beforeEach(() => {
     mockAction = { setIcon: jest.fn() };
@@ -13,7 +14,16 @@ describe('BackgroundService', () => {
       onUpdated: { addListener: jest.fn() },
       get: jest.fn(),
     };
-    service = new BackgroundService(mockAction, mockTabs);
+    // Mock the TwoFAService if needed
+    const mockFetch2FAData = jest.fn().mockResolvedValue({
+      'example.com': { methods: ['sms'] },
+      'nomethods.com': { methods: [] },
+      'fail.comn': jest.fn().mockRejectedValue(new Error('fail')) as any
+    });
+    twoFaSevice = {
+      fetch2FAData: mockFetch2FAData,
+    } as unknown as TwoFAService;
+    service = new BackgroundService(mockAction, mockTabs, twoFaSevice);
   });
 
   it('getDomain should extract domain', () => {
@@ -33,26 +43,17 @@ describe('BackgroundService', () => {
   });
 
   it('should set red icon if 2FA is not supported', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      json: () => Promise.resolve({
-        'example.com': { methods: [] }
-      })
-    }) as any;
-    await service.check2FAAndSetIcon(2, 'https://example.com');
+    await service.check2FAAndSetIcon(2, 'https://nomethods.com');
     expect(mockAction.setIcon).toHaveBeenCalledWith({ path: '../icons/icon-red-100.png', tabId: 2 });
   });
 
   it('should set gray icon if no info', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      json: () => Promise.resolve({})
-    }) as any;
     await service.check2FAAndSetIcon(3, 'https://notfound.com');
     expect(mockAction.setIcon).toHaveBeenCalledWith({ path: '../icons/icon-gray-100.png', tabId: 3 });
   });
 
   it('should set gray icon on fetch error', async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error('fail')) as any;
-    await service.check2FAAndSetIcon(4, 'https://example.com');
+    await service.check2FAAndSetIcon(4, 'https://fail.com');
     expect(mockAction.setIcon).toHaveBeenCalledWith({ path: '../icons/icon-gray-100.png', tabId: 4 });
   });
 });

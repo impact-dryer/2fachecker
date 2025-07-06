@@ -16,7 +16,14 @@ describe('background', () => {
       onUpdated: { addListener: jest.fn() },
       get: jest.fn(),
     };
-    const service = new BackgroundService(mockAction, mockTabs);
+     const twoFaSevice  = {
+      fetch2FAData: jest.fn().mockResolvedValue({
+        'example.com': { methods: ['sms'] },
+        'notfound.com': {}
+      })
+     };
+    
+    const service = new BackgroundService(mockAction, mockTabs, twoFaSevice);
     expect(service).toBeInstanceOf(BackgroundService);
   });
 });

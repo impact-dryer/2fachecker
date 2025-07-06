@@ -1,10 +1,10 @@
-import { TwoFAService } from '../services/twoFAService';
+import { TwoFAService, TwoFAServiceImpl } from '../services/twoFAService';
 
 describe('TwoFAService', () => {
   let service: TwoFAService;
 
   beforeEach(() => {
-    service = new TwoFAService();
+    service = new TwoFAServiceImpl();
   });
 
   it('should return JSON data on success', async () => {

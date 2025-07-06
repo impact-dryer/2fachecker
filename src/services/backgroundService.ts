@@ -1,7 +1,7 @@
 import { BrowserAction, ChromeBrowserAction } from "../browser/browserAction";
 import { BrowserTabs, ChromeBrowserTabs } from "../browser/browserTabs";
 import { find2faDomain } from "../find2faDomain";
-import { ITwoFAService } from "./twoFAService";
+import { TwoFAService } from "./twoFAService";
 
 export function getDomain(url: string): string | null {
     try {
@@ -15,9 +15,9 @@ export function getDomain(url: string): string | null {
 export class BackgroundService {
     private browserAction: BrowserAction;
     private browserTabs: BrowserTabs;
-    private twoFAService: ITwoFAService;
+    private twoFAService: TwoFAService;
 
-    constructor(browserAction: BrowserAction, browserTabs: BrowserTabs, twoFAService: ITwoFAService) {
+    constructor(browserAction: BrowserAction, browserTabs: BrowserTabs, twoFAService: TwoFAService) {
         this.browserAction = browserAction;
         this.browserTabs = browserTabs;
         this.twoFAService = twoFAService;
