@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import './popup.css';
 import { getDomain } from "./services/backgroundService";
-import { find2faDomain } from "./find2faDomain";
+import { find2faDomain } from "./utils/find2faDomain";
 import { TwoFAServiceImpl } from "./services/twoFAService";
 import TwoFAMethods from "./components/TwoFAMethods";
 

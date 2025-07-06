@@ -52,14 +52,18 @@ A browser extension that automatically checks if websites support Two-Factor Aut
 src/
 ├── background.ts           # Extension background script entry point
 ├── popup.tsx              # Extension popup UI
-├── content_script.tsx     # Content script
-├── find2faDomain.ts       # Domain matching logic
-├── browser/               # Browser API abstractions
+├── contentScript.tsx      # Content script
+├── options.tsx            # Extension options page
+├── api/                   # Browser API abstractions
 │   ├── browserAction.ts   # Chrome action API wrapper
 │   └── browserTabs.ts     # Chrome tabs API wrapper
+├── components/            # React components
+│   └── TwoFAMethods.tsx   # 2FA methods display component
 ├── services/              # Business logic services
 │   ├── backgroundService.ts  # Main background service
 │   └── twoFAService.ts       # 2FA data fetching service
+├── utils/                 # Utility functions
+│   └── find2faDomain.ts   # Domain matching logic
 ├── icons/                 # Extension icons
 └── __tests__/             # Unit tests
 ```

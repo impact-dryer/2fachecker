@@ -1,5 +1,5 @@
-import { ChromeBrowserAction } from './browser/browserAction';
-import { ChromeBrowserTabs } from './browser/browserTabs'
+import { ChromeBrowserAction } from './api/browserAction';
+import { ChromeBrowserTabs } from './api/browserTabs'
 import { BackgroundService } from './services/backgroundService';
 import { TwoFAServiceImpl } from './services/twoFAService';
 

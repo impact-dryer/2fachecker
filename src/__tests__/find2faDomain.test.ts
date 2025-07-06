@@ -1,4 +1,4 @@
-import { find2faDomain } from '../find2faDomain';
+import { find2faDomain } from '../utils/find2faDomain';
 
 describe('find2faDomain', () => {
   const data = {

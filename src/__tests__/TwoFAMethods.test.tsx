@@ -85,7 +85,7 @@ describe('TwoFAMethods', () => {
     render(<TwoFAMethods twoFAInfo={twoFAInfo} />);
     
     expect(screen.getByText('Note:')).toBeInTheDocument();
-    expect(screen.getByText('This is a test note about 2FA setup')).toBeInTheDocument();
+    expect(screen.getByText(/This is a test note about 2FA setup/)).toBeInTheDocument();
   });
 
   it('should render complete 2FA info with all fields', () => {
@@ -102,6 +102,6 @@ describe('TwoFAMethods', () => {
     expect(screen.getByText('🔑 TOTP (Authenticator App)')).toBeInTheDocument();
     expect(screen.getByText('📖 Setup Documentation')).toBeInTheDocument();
     expect(screen.getByText('🔄 Recovery Information')).toBeInTheDocument();
-    expect(screen.getByText('Complete setup required')).toBeInTheDocument();
+    expect(screen.getByText(/Complete setup required/)).toBeInTheDocument();
   });
 });

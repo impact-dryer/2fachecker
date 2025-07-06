@@ -1,6 +1,6 @@
-import { BrowserAction, ChromeBrowserAction } from "../browser/browserAction";
-import { BrowserTabs, ChromeBrowserTabs } from "../browser/browserTabs";
-import { find2faDomain } from "../find2faDomain";
+import { BrowserAction, ChromeBrowserAction } from "../api/browserAction";
+import { BrowserTabs, ChromeBrowserTabs } from "../api/browserTabs";
+import { find2faDomain } from "../utils/find2faDomain";
 import { TwoFAService } from "./twoFAService";
 
 export function getDomain(url: string): string | null {

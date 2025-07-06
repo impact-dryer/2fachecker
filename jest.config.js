@@ -3,14 +3,16 @@ module.exports = {
         "src"
     ],
     "transform": {
-        "^.+\\.ts$": ["ts-jest", { tsconfig: "tsconfig.test.json" }]
+        "^.+\\.(ts|tsx)$": ["ts-jest", { tsconfig: "tsconfig.test.json" }]
     },
-    "testEnvironment": "node",
+    "testEnvironment": "jsdom",
+    "setupFilesAfterEnv": ["<rootDir>/src/setupTests.ts"],
     "testMatch": [
-        "**/__tests__/**/*.test.ts"
+        "**/__tests__/**/*.test.(ts|tsx)"
     ],
     "moduleFileExtensions": [
         "ts",
+        "tsx",
         "js",
         "json",
         "node"
