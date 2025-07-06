@@ -1,5 +1,4 @@
 module.exports = {
-    setupFiles: ['src/mock-extension-apis.js'],
     "roots": [
         "src"
     ],

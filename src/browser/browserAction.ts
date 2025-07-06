@@ -1,8 +1,8 @@
-export interface IBrowserAction {
+export interface BrowserAction {
   setIcon(options: { path: string; tabId: number }): void;
 }
 
-export class BrowserAction implements IBrowserAction {
+export class ChromeBrowserAction implements BrowserAction {
   setIcon(options: { path: string; tabId: number }) {
     chrome.action.setIcon(options);
   }
