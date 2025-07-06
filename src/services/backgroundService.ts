@@ -1,6 +1,7 @@
 import { BrowserAction, ChromeBrowserAction } from "../browser/browserAction";
 import { BrowserTabs, ChromeBrowserTabs } from "../browser/browserTabs";
 import { find2faDomain } from "../find2faDomain";
+import { ITwoFAService } from "./twoFAService";
 
 export function getDomain(url: string): string | null {
     try {
@@ -14,10 +15,12 @@ export function getDomain(url: string): string | null {
 export class BackgroundService {
     private browserAction: BrowserAction;
     private browserTabs: BrowserTabs;
+    private twoFAService: ITwoFAService;
 
-    constructor(browserAction: BrowserAction, browserTabs: BrowserTabs) {
+    constructor(browserAction: BrowserAction, browserTabs: BrowserTabs, twoFAService: ITwoFAService) {
         this.browserAction = browserAction;
         this.browserTabs = browserTabs;
+        this.twoFAService = twoFAService;
     }
 
     start() {
@@ -36,8 +39,7 @@ export class BackgroundService {
         const domain = getDomain(url);
         if (!domain) return;
         try {
-            const response = await fetch('https://api.2fa.directory/v4/all.json');
-            const data = await response.json();
+            const data = await this.twoFAService.fetch2FAData();
             let found: boolean | null = null;
             const matchedKey = find2faDomain(data, domain);
             if (matchedKey) {
