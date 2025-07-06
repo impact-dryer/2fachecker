@@ -1,5 +1,7 @@
+import { CacheService, IndexedDbCacheService } from './cacheService';
+
 export interface TwoFAService {
-  fetch2FAData(): Promise<Record<string, any>>;
+  fetch2FAData(): Promise<TwoFAResponse>;
   clearCache(): Promise<void>;
   isCacheValid(): Promise<boolean>;
 }
@@ -14,165 +16,98 @@ export type TwoFAResponse = {
   };
 };
 
-interface CacheEntry {
-  data: TwoFAResponse;
-  timestamp: number;
-}
-
 export class TwoFAServiceImpl implements TwoFAService {
   private readonly API_URL: string = 'https://api.2fa.directory/v4/all.json';
   private readonly CACHE_DURATION_MS: number = 60 * 60 * 1000; // 1 hour in milliseconds
-  private readonly DB_NAME: string = '2fa-checker-cache';
-  private readonly DB_VERSION: number = 1;
-  private readonly STORE_NAME: string = 'twofa-data';
   private readonly CACHE_KEY: string = 'api-response';
+  
+  private cacheService: CacheService<TwoFAResponse>;
 
-  private db: IDBDatabase | null = null;
-
-  private async initDB(): Promise<IDBDatabase> {
-    if (this.db) {
-      return this.db;
-    }
-
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.DB_NAME, this.DB_VERSION);
-
-      request.onerror = () => {
-        reject(new Error('Failed to open IndexedDB'));
-      };
-
-      request.onsuccess = () => {
-        this.db = request.result;
-        resolve(this.db);
-      };
-
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
-        if (!db.objectStoreNames.contains(this.STORE_NAME)) {
-          db.createObjectStore(this.STORE_NAME);
-        }
-      };
-    });
-  }
-
-  private async getCachedData(): Promise<CacheEntry | null> {
-    try {
-      const db = await this.initDB();
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction([this.STORE_NAME], 'readonly');
-        const store = transaction.objectStore(this.STORE_NAME);
-        const request = store.get(this.CACHE_KEY);
-
-        request.onerror = () => {
-          reject(new Error('Failed to read from cache'));
-        };
-
-        request.onsuccess = () => {
-          resolve(request.result || null);
-        };
-      });
-    } catch (error) {
-      console.error('Error reading from cache:', error);
-      return null;
-    }
-  }
-
-  private async setCachedData(data: TwoFAResponse): Promise<void> {
-    try {
-      const db = await this.initDB();
-      const cacheEntry: CacheEntry = {
-        data,
-        timestamp: Date.now()
-      };
-
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction([this.STORE_NAME], 'readwrite');
-        const store = transaction.objectStore(this.STORE_NAME);
-        const request = store.put(cacheEntry, this.CACHE_KEY);
-
-        request.onerror = () => {
-          reject(new Error('Failed to write to cache'));
-        };
-
-        request.onsuccess = () => {
-          resolve();
-        };
-      });
-    } catch (error) {
-      console.error('Error writing to cache:', error);
-      // Don't throw here, caching failure shouldn't break the main functionality
-    }
+  constructor(cacheService: CacheService<TwoFAResponse>) {
+    // Default to IndexedDbCacheService if none provided
+    this.cacheService = cacheService;;
   }
 
   async fetch2FAData(): Promise<TwoFAResponse> {
-    // Check if we have valid cached data
-    const cachedEntry = await this.getCachedData();
-    const now = Date.now();
-    
-    if (cachedEntry && (now - cachedEntry.timestamp) < this.CACHE_DURATION_MS) {
-      // Return cached data if it's less than 1 hour old
-      return cachedEntry.data;
-    }
-
     try {
-      const response = await fetch(this.API_URL);
-      if (!response.ok) {
-        throw new Error(`2FA API error: ${response.status} ${response.statusText}`);
+      // Check if we have valid cached data
+      const cachedEntry = await this.cacheService.get(this.CACHE_KEY);
+      
+      if (this.cacheService.isValid(cachedEntry, this.CACHE_DURATION_MS)) {
+        // Return cached data if it's less than 1 hour old
+        return cachedEntry!.data;
       }
       
-      const data = await response.json();
+      // Try to fetch fresh data
+      const data = await this.fetchData();
       
-      // Cache the response in IndexedDB
-      await this.setCachedData(data);
+      // Cache the response
+      await this.cacheService.set(this.CACHE_KEY, data);
       
       return data;
     } catch (error) {
-      // If we have cached data and the request fails, return cached data as fallback
-      if (cachedEntry) {
-        return cachedEntry.data;
+      // If caching failed but we still have cached data, try to use it
+      if ((error instanceof Error && error.message?.includes('Cache error')) || 
+          (error instanceof Error && error.message?.includes('Failed to read from cache'))) {
+        // Cache service error - fall back to fetch
+        try {
+            const data = await this.fetchData();
+        
+          // Try to cache the response (might fail again, but we'll ignore it)
+          try {
+            await this.cacheService.set(this.CACHE_KEY, data);
+          } catch {
+            // Ignore cache set errors
+          }
+          
+          return data;
+        } catch (fetchError) {
+          throw new Error('Failed to fetch 2FA data: ' + (fetchError instanceof Error ? fetchError.message : fetchError));
+        }
       }
       
-      // Optionally log or handle error here
+      // For other errors (like fetch errors), try to get cached data as fallback
+      try {
+        const cachedEntry = await this.cacheService.get(this.CACHE_KEY);
+        if (cachedEntry) {
+          return cachedEntry.data;
+        }
+      } catch {
+        // Ignore cache errors when using as fallback
+      }
+      
+      // No cached data available, re-throw the original error
       throw new Error('Failed to fetch 2FA data: ' + (error instanceof Error ? error.message : error));
     }
+  }
+
+  private async fetchData() {
+    const response = await fetch(this.API_URL);
+    if (!response.ok) {
+      throw new Error(`2FA API error: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data;
   }
 
   /**
    * Clear the cached data, forcing the next request to fetch fresh data
    */
   async clearCache(): Promise<void> {
-    try {
-      const db = await this.initDB();
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction([this.STORE_NAME], 'readwrite');
-        const store = transaction.objectStore(this.STORE_NAME);
-        const request = store.delete(this.CACHE_KEY);
-
-        request.onerror = () => {
-          reject(new Error('Failed to clear cache'));
-        };
-
-        request.onsuccess = () => {
-          resolve();
-        };
-      });
-    } catch (error) {
-      console.error('Error clearing cache:', error);
-      throw error;
-    }
+    await this.cacheService.delete(this.CACHE_KEY);
   }
 
   /**
    * Check if the current cache is still valid (less than 1 hour old)
    */
   async isCacheValid(): Promise<boolean> {
-    const cachedEntry = await this.getCachedData();
-    if (!cachedEntry) {
+    try {
+      const cachedEntry = await this.cacheService.get(this.CACHE_KEY);
+      return this.cacheService.isValid(cachedEntry, this.CACHE_DURATION_MS);
+    } catch {
+      // If cache service fails, consider cache invalid
       return false;
     }
-    
-    const now = Date.now();
-    const cacheAge = now - cachedEntry.timestamp;
-    return cacheAge < this.CACHE_DURATION_MS;
   }
 }

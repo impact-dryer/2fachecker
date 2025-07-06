@@ -5,6 +5,7 @@ import { getDomain } from "./services/backgroundService";
 import { find2faDomain } from "./utils/find2faDomain";
 import { TwoFAServiceImpl } from "./services/twoFAService";
 import TwoFAMethods from "./components/TwoFAMethods";
+import { IndexedDbCacheService } from "./services/cacheService";
 
 interface TwoFAInfo {
   methods?: string[];
@@ -14,7 +15,11 @@ interface TwoFAInfo {
   [customMethod: string]: any;
 }
 
-const twoFAService = new TwoFAServiceImpl();
+const twoFAService = new TwoFAServiceImpl(new IndexedDbCacheService<TwoFAInfo>(
+  '2fa-checker-cache',
+  'twofa-data',
+  1
+));
 
 const Popup = () => {
   const [currentURL, setCurrentURL] = useState<string>();
