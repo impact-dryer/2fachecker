@@ -76,6 +76,9 @@ const Popup = () => {
           {renderTwoFAMethods()}
         </div>
       )}
+      <div className="mt-6 text-xs text-gray-400 text-center">
+        Credits: <a href="https://2fa.directory" target="_blank" rel="noopener noreferrer" className="underline">2FA Directory</a>
+      </div>
     </div>
   );
 };
