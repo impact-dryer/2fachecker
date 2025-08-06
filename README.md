@@ -98,17 +98,9 @@ The extension uses the [2fa.directory API](https://api.2fa.directory/v4/all.json
 - Use TypeScript for type safety
 - Keep services focused and testable
 
-## Security
-
-This project includes automated security scanning:
-
-- **Snyk**: Dependency vulnerability scanning (runs hourly)
-- **CodeQL**: Static code analysis for security issues
-- **Dependabot**: Automated dependency updates
-
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+Apache License - see [LICENSE](LICENSE) file for details.
 
 ## Credits
 

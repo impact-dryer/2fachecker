@@ -10,8 +10,8 @@
     "test": "npx jest",
     "style": "prettier --write \"src/**/*.{ts,tsx}\""
   },
-  "author": "",
-  "license": "MIT",
+  "author": "impact-dryer",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git"
   },
@@ -53,5 +53,12 @@
       "name": "Google Chrome Extensions API",
       "url": "https://developer.chrome.com/docs/extensions/reference/"
     }
+  ],
+  "keywords": [
+    "chrome-extension",
+    "typescript",
+    "react",
+    "2fa",
+    "security"
   ]
 }
